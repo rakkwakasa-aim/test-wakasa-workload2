@@ -1,0 +1,28 @@
+name: GCP Workload Identity Auth Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  auth-test:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write 
+      contents: read
+
+    steps:
+      - name: 'Authenticate to Google Cloud'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: 'projects/36450199445/locations/global/workloadIdentityPools/test-wakasa-pool/providers/github-provider'
+          service_account: 'test-wakasa@infra-sandbox-183205.iam.gserviceaccount.com'
+
+      - name: 'Verify authentication (gcloud auth list)'
+        run: |
+          echo "Authenticated successfully!"
+          gcloud auth list
+
+      - name: 'Verify SA permissions (gcloud storage ls)'
+        run: |
+          echo "Attempting to list GCS buckets (testing storage.admin role)..."
+          gcloud storage ls
